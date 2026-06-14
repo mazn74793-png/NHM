@@ -1,0 +1,6 @@
+{
+  "name": "Natural History Museum",
+  "description": "An interactive exhibition landing page for the Natural History Museum exploring timeless prehistoric life, marine fossils, and ancient wonders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
