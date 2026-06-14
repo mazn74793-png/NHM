@@ -20,8 +20,11 @@ import {
   Sparkles,
   TrendingUp,
   Compass,
-  Calendar
+  Calendar,
+  Languages
 } from "lucide-react";
+import DiscoveryLab from "./components/DiscoveryLab";
+import { translations } from "./data/translations";
 
 // CHAPTERS DATA
 const chaptersData = [
@@ -162,6 +165,8 @@ function SandTransitionImage({ src, alt, className }: SandTransitionProps) {
 }
 
 export default function App() {
+  const [lang, setLang] = useState<"en" | "ar">("en");
+  const t = translations[lang];
   const [showVideo, setShowVideo] = useState(false);
   const [activeChapter, setActiveChapter] = useState(2); 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -246,7 +251,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative font-sans bg-[#fcfcfc] text-[#111] overflow-x-hidden min-h-screen">
+    <div className="relative font-sans bg-[#fcfcfc] text-[#111] overflow-x-hidden min-h-screen" dir={lang === "ar" ? "rtl" : "ltr"}>
       
       {/* SECTION 1: HERO */}
       <section 
@@ -302,39 +307,35 @@ export default function App() {
           >
             {/* Left column */}
             <div id="sub-nav-left" className="col-span-1 md:col-span-2 leading-relaxed">
-              <div>Natura</div>
-              <div>History</div>
-              <div>Museum</div>
+              <div>{t.navigation.natura}</div>
+              <div>{t.navigation.history}</div>
+              <div>{t.navigation.museum}</div>
             </div>
 
             {/* Arrow separator (hidden on mobile) */}
             <div className="hidden md:flex md:col-span-1 justify-center pt-1 text-gray-400">
-              <ArrowRight size={14} strokeWidth={1} />
+              <ArrowRight size={14} strokeWidth={1} className={lang === "ar" ? "rotate-180" : ""} />
             </div>
 
             {/* Center column */}
             <div id="sub-nav-center" className="col-span-1 md:col-span-4 text-gray-800 leading-relaxed font-mono">
               <div className="hidden md:block">
-                Exploring the story of life on earth<br />
-                through science, discovery<br />
-                and wonder.
+                {t.navigation.desc}
               </div>
               <div className="block md:hidden text-right md:text-left">
-                Exploring the story of<br />
-                life on earth through<br />
-                science, discovery<br />
-                and wonder.
+                {t.navigation.desc}
               </div>
             </div>
 
             {/* Arrow separator (hidden on mobile) */}
             <div className="hidden md:flex md:col-span-1 justify-center pt-1 text-gray-400">
-              <ArrowRight size={14} strokeWidth={1} />
+              <ArrowRight size={14} strokeWidth={1} className={lang === "ar" ? "rotate-180" : ""} />
             </div>
 
             {/* Right column (hidden on mobile) */}
-            <div id="sub-nav-right" className="hidden md:flex md:col-span-3 flex-col space-y-1.5 text-gray-800">
+            <div id="sub-nav-right" className="hidden md:flex md:col-span-2 flex-col space-y-1.5 text-gray-800">
               {["Visit", "Exhibitions", "Discover", "Learn", "About"].map((link) => {
+                const label = t.navigation[link.toLowerCase() as keyof typeof t.navigation];
                 if (link === "Discover") {
                   return (
                     <button 
@@ -345,7 +346,7 @@ export default function App() {
                       }}
                       className="hover:text-black hover:underline text-left transition-colors cursor-pointer text-[10px] md:text-[11px] font-mono tracking-[0.2em] uppercase origin-left hover:translate-x-1 duration-300"
                     >
-                      {link}
+                      {label}
                     </button>
                   );
                 }
@@ -361,32 +362,46 @@ export default function App() {
                     onClick={() => setActiveOverlay(overlayMap[link] || null)}
                     className="hover:text-black hover:underline text-left transition-colors cursor-pointer text-[10px] md:text-[11px] font-mono tracking-[0.2em] uppercase origin-left hover:translate-x-1 duration-300"
                   >
-                    {link}
+                    {label}
                   </button>
                 );
               })}
             </div>
 
-            {/* Hamburger button (far right, z-60) */}
-            <button 
-              id="hamburger-btn"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="z-60 flex flex-col justify-center items-end h-10 w-10 cursor-pointer md:hidden group col-span-2 justify-self-end mt-2"
-              aria-label="Toggle Menu"
-            >
-              <div className="flex flex-col gap-[6px] items-end">
-                <div className={`h-[1.5px] bg-black transition-all duration-300 origin-center ${
-                  isMobileMenuOpen 
-                    ? "w-8 rotate-45 translate-y-[3.75px]" 
-                    : "w-8 group-hover:w-6"
-                }`} />
-                <div className={`h-[1.5px] bg-black transition-all duration-300 origin-center ${
-                  isMobileMenuOpen 
-                    ? "w-8 -rotate-45 -translate-y-[3.75px]" 
-                    : "w-8 group-hover:w-10"
-                }`} />
-              </div>
-            </button>
+            {/* Language Selector and Hamburger Actions (Desktop/Mobile unified) */}
+            <div className="col-span-2 justify-self-end flex items-center gap-3 mt-1 md:mt-0 z-60">
+              {/* Floating Language pill */}
+              <button 
+                onClick={() => {
+                  setLang(lang === "en" ? "ar" : "en");
+                }}
+                className="flex items-center gap-1 rounded-full border border-gray-300 bg-white/40 backdrop-blur-xs px-2.5 py-1 text-[9px] font-mono font-bold tracking-wider hover:border-black hover:bg-black hover:text-white transition-all cursor-pointer select-none"
+              >
+                <Languages size={10} />
+                <span>{lang === "en" ? "العربية" : "EN"}</span>
+              </button>
+
+              {/* Hamburger button (far right, z-60) */}
+              <button 
+                id="hamburger-btn"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="flex flex-col justify-center items-end h-10 w-10 cursor-pointer md:hidden group"
+                aria-label="Toggle Menu"
+              >
+                <div className="flex flex-col gap-[6px] items-end">
+                  <div className={`h-[1.5px] bg-black transition-all duration-300 origin-center ${
+                    isMobileMenuOpen 
+                      ? "w-8 rotate-45 translate-y-[3.75px]" 
+                      : "w-8 group-hover:w-6"
+                  }`} />
+                  <div className={`h-[1.5px] bg-black transition-all duration-300 origin-center ${
+                    isMobileMenuOpen 
+                      ? "w-8 -rotate-45 -translate-y-[3.75px]" 
+                      : "w-8 group-hover:w-10"
+                  }`} />
+                </div>
+              </button>
+            </div>
           </motion.div>
 
           {/* MOBILE MENU OVERLAY */}
@@ -401,6 +416,7 @@ export default function App() {
                 className="absolute top-[180px] left-0 w-full bg-[#fcfcfc] border-b border-gray-200 shadow-xl z-50 md:hidden px-8 py-10 flex flex-col space-y-6 text-left"
               >
                 {["Visit", "Exhibitions", "Discover", "Learn", "About"].map((link) => {
+                  const label = t.navigation[link.toLowerCase() as keyof typeof t.navigation];
                   if (link === "Discover") {
                     return (
                       <button 
@@ -412,7 +428,7 @@ export default function App() {
                         }}
                         className="text-sm font-mono tracking-[0.2em] uppercase text-gray-800 hover:text-black hover:underline cursor-pointer text-left"
                       >
-                        {link}
+                        {label}
                       </button>
                     );
                   }
@@ -431,7 +447,7 @@ export default function App() {
                       }}
                       className="text-sm font-mono tracking-[0.2em] uppercase text-gray-800 hover:text-black hover:underline cursor-pointer text-left"
                     >
-                      {link}
+                      {label}
                     </button>
                   );
                 })}
@@ -493,20 +509,18 @@ export default function App() {
             <motion.h2 
               variants={fadeUp} 
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="text-[3.5rem] md:text-[5rem] font-normal tracking-tight leading-[1] text-[#111] mb-6"
+              className="text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] font-normal tracking-tight leading-[1] text-[#111] mb-6"
             >
-              TIMELESS<br />WONDERS
+              {t.hero.title.split(" ").slice(0, 1).join("")}<br />{t.hero.title.split(" ").slice(1).join(" ")}
             </motion.h2>
 
             {/* Description */}
             <motion.p 
               variants={fadeUp} 
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="text-[13px] md:text-[14px] text-gray-700 w-full max-w-[240px] leading-[1.6] mb-8"
+              className="text-[13px] md:text-[14px] text-gray-700 w-full max-w-[280px] leading-[1.6] mb-8"
             >
-              Step into the natural world and<br />
-              discover the stories written<br />
-              millions of years ago.
+              {t.hero.description}
             </motion.p>
 
             {/* CTA Button */}
@@ -517,11 +531,11 @@ export default function App() {
                   const target = document.getElementById("explore-section");
                   if (target) target.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="relative overflow-hidden cursor-pointer bg-[#1a1a1a] px-6 py-3.5 border border-[#1a1a1a] rounded-md shadow-sm transition-all duration-300 hover:-translate-y-[0.5px] hover:shadow-[3px_3px_0px_rgba(17,17,17,0.5)] active:translate-y-0 active:shadow-sm flex items-center justify-between gap-4 group w-fit select-none"
+                className="relative overflow-hidden cursor-pointer bg-[#1a1a1a] px-6 py-3.5 border border-[#1a1a1a] rounded-md shadow-sm transition-all duration-300 hover:-translate-y-[0.5px] hover:shadow-[3px_3px_0px_rgba(17,17,17,0.5)] active:translate-y-0 active:shadow-sm flex items-center justify-between gap-4 group w-fit select-none font-sans"
               >
                 <div className="absolute inset-0 bg-[#fcfcfc] -translate-x-[101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] z-0" />
-                <span className="text-[15px] font-medium text-white group-hover:text-[#111] transition-colors duration-300 relative z-10">
-                  Explore Now
+                <span className="text-[14px] md:text-[15px] font-medium text-white group-hover:text-[#111] transition-colors duration-300 relative z-10 font-bold">
+                  {t.hero.exploreBtn}
                 </span>
                 <div className="flex items-center z-10">
                   <svg 
@@ -553,21 +567,21 @@ export default function App() {
             <motion.div variants={fadeUp} transition={{ duration: 0.8, ease: "easeOut" }} className="space-y-2">
               <h3 className="text-[10px] font-bold font-mono tracking-widest uppercase text-gray-900 flex items-center gap-2">
                 <Sparkles size={11} className="text-gray-400 animate-pulse" />
-                <span>Tyrannosaurus Rex</span>
+                <span>{t.hero.specimenTitle}</span>
               </h3>
               <p className="text-[12px] text-gray-600 leading-[1.6]">
-                Late Cretaceous period<br />68-66 million years ago
+                {t.hero.specimenEra}
               </p>
             </motion.div>
 
             {/* Stats */}
             <motion.div variants={fadeUp} transition={{ duration: 0.8, ease: "easeOut" }} className="flex items-center gap-8">
               <div>
-                <div className="text-[10px] font-mono tracking-widest uppercase text-gray-500 mb-1">Length</div>
+                <div className="text-[10px] font-mono tracking-widest uppercase text-gray-500 mb-1">{t.hero.length}</div>
                 <div className="text-[13px] font-medium text-gray-900">12.3 m</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono tracking-widest uppercase text-gray-500 mb-1">Height</div>
+                <div className="text-[10px] font-mono tracking-widest uppercase text-gray-500 mb-1">{t.hero.height}</div>
                 <div className="text-[13px] font-medium text-gray-900">4.0 m</div>
               </div>
             </motion.div>
@@ -583,7 +597,7 @@ export default function App() {
                   <Plus size={16} strokeWidth={1.5} className="text-gray-600 transition-colors duration-300 group-hover/btn:text-white" />
                 </div>
                 <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-gray-800 transition-colors duration-300 group-hover/btn:text-black">
-                  View Details
+                  {t.hero.viewDetails}
                 </span>
               </button>
             </motion.div>
@@ -603,7 +617,7 @@ export default function App() {
             <div className="w-[1px] h-[12px] bg-gray-600" />
           </div>
           <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 font-semibold select-none">
-            Scroll to explore
+            {t.hero.scrollToExplore}
           </span>
         </motion.div>
       </section>
@@ -615,8 +629,8 @@ export default function App() {
       >
         {/* SECTION LABEL */}
         <div className="text-[10px] md:text-[11px] font-mono tracking-[0.2em] mb-12 select-none">
-          <span className="text-gray-500">[ 02 ] </span>
-          <span className="text-gray-900 font-bold uppercase">Explore Our World</span>
+          <span className="text-gray-500">{t.explore.sectionNum} </span>
+          <span className="text-gray-900 font-bold uppercase">{t.explore.title}</span>
         </div>
 
         {/* MAIN HEADING */}
@@ -628,7 +642,7 @@ export default function App() {
           viewport={{ once: true, margin: "-100px" }}
           className="text-[2.2rem] md:text-[3.5rem] lg:text-[4.2rem] leading-[1.1] font-medium tracking-tight text-[#111] max-w-[1000px] text-center px-4"
         >
-          Unearth the stories of our planet's past<span className="hidden md:inline"><br /></span>through fossils, minerals, and ancient wonders.
+          {t.explore.heading}
         </motion.h2>
 
         {/* ACTION PILLS */}
@@ -651,7 +665,7 @@ export default function App() {
             className="rounded-full border border-gray-300 px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 transition-all duration-300 hover:border-black hover:bg-black hover:text-white flex items-center gap-2 cursor-pointer select-none"
           >
             <Bone size={14} strokeWidth={2} />
-            <span>Dinosaurs</span>
+            <span>{t.explore.pills.dinosaurs}</span>
           </motion.button>
 
           {/* Pill 2 */}
@@ -666,7 +680,7 @@ export default function App() {
             className="rounded-full border border-gray-300 px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 transition-all duration-300 hover:border-black hover:bg-black hover:text-white flex items-center gap-2 cursor-pointer select-none"
           >
             <Dna size={14} strokeWidth={2} />
-            <span>Ancient Life</span>
+            <span>{t.explore.pills.ancientLife}</span>
           </motion.button>
 
           {/* Pill 3 */}
@@ -679,7 +693,7 @@ export default function App() {
             className="rounded-full border border-gray-300 px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 transition-all duration-300 hover:border-black hover:bg-black hover:text-white flex items-center gap-2 cursor-pointer select-none"
           >
             <Gem size={14} strokeWidth={2} />
-            <span>Minerals</span>
+            <span>{t.explore.pills.minerals}</span>
           </motion.button>
 
           {/* Pill 4 */}
@@ -694,7 +708,7 @@ export default function App() {
             className="rounded-full border border-gray-300 px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 transition-all duration-300 hover:border-black hover:bg-black hover:text-white flex items-center gap-2 cursor-pointer select-none"
           >
             <Leaf size={14} strokeWidth={2} />
-            <span>Fossils</span>
+            <span>{t.explore.pills.fossils}</span>
           </motion.button>
 
           {/* Pill 5 */}
@@ -707,7 +721,7 @@ export default function App() {
             className="rounded-full border border-gray-300 px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 transition-all duration-300 hover:border-black hover:bg-black hover:text-white flex items-center gap-2 cursor-pointer select-none"
           >
             <BookOpen size={14} strokeWidth={2} />
-            <span>Learn More</span>
+            <span>{t.explore.pills.learnMore}</span>
           </motion.button>
         </motion.div>
 
@@ -720,10 +734,10 @@ export default function App() {
           className="absolute bottom-0 left-0 w-full px-8 md:px-16 pb-8 md:pb-12 pointer-events-none hidden md:flex justify-between items-center z-10"
         >
           <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 font-medium">
-            WE DON'T JUST TELL STORIES.
+            {t.explore.footerTag}
           </span>
           <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 font-medium">
-            PALEONTOLOGY (C) 2026
+            {t.explore.footerYear}
           </span>
         </div>
       </section>
@@ -752,8 +766,8 @@ export default function App() {
         <div className="px-8 md:px-16 pt-32 md:pt-48 mb-16 z-10 relative flex flex-col xl:flex-row justify-between items-start gap-12 xl:gap-8">
           
           {/* Left -- Main Display Heading with embedded Circle Icons */}
-          <h2 id="ancient-heading-left" className="text-[1.8rem] md:text-[3rem] lg:text-[3.8rem] xl:text-[4rem] leading-[1.15] font-medium tracking-tight text-white max-w-[900px]">
-            Curated from millions of years of wonder{" "}
+          <h2 id="ancient-heading-left" className="text-[1.8rem] md:text-[3rem] lg:text-[3.8rem] xl:text-[4rem] leading-[1.15] font-normal tracking-tight text-white max-w-[900px]">
+            {t.collection.heading.split(" & ").slice(0, 1).join("")}{" "}
             <span className="inline-flex gap-2 md:gap-3 align-middle mx-2 md:mx-4 -translate-y-[4px]">
               {[
                 { icon: Bone, id: "wonder-bone" },
@@ -769,21 +783,21 @@ export default function App() {
                 </div>
               ))}
             </span>{" "}
-            & discovery.
+            & {t.collection.heading.split(" & ").slice(1).join("")}
           </h2>
 
           {/* Right -- Tagline + pills */}
           <div id="ancient-tagline-right" className="flex flex-col items-start xl:items-end">
             <h4 className="text-[9px] md:text-[10px] font-mono tracking-widest text-gray-400 uppercase mb-6 leading-relaxed xl:text-right select-none">
-              WE DON'T JUST DISPLAY FOSSILS<br />
-              WE SHARE EARTH'S STORY
+              {t.collection.tagline}<br />
+              {t.collection.taglineSub}
             </h4>
             
-            <div className="flex flex-wrap gap-2 md:gap-3">
-              {["Educational", "Authentic", "Inspiring"].map((pill, pIdx) => (
+            <div className="flex flex-wrap gap-2 md:gap-3 font-mono">
+              {[t.collection.educational, t.collection.authentic, t.collection.inspiring].map((pill, pIdx) => (
                 <span 
                   key={pill} 
-                  id={`pill-${pill.toLowerCase()}`}
+                  id={`pill-${pIdx}`}
                   className="px-5 py-2 rounded-full border border-gray-600 text-[9px] font-mono tracking-widest uppercase text-gray-300 hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer select-none"
                 >
                   {pill}
@@ -807,8 +821,8 @@ export default function App() {
                 <SandTransitionImage 
                   key={activeChapter}
                   src={chaptersData[activeChapter].image} 
-                  alt={chaptersData[activeChapter].name}
-                  className="absolute inset-0 w-[80%] h-[80%] m-auto object-contain mix-blend-lighten"
+                  alt={t.collection.chapters[activeChapter]}
+                  className="absolute inset-0 w-[80%] h-[80%] m-auto object-contain mix-blend-lighten animate-pulse"
                 />
               </AnimatePresence>
             </div>
@@ -838,9 +852,9 @@ export default function App() {
           <div className="w-full md:w-[65%] flex flex-col justify-between">
             {/* Top Bar */}
             <div className="border-b border-gray-800 p-8 text-[10px] font-mono text-gray-400 tracking-widest flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 select-none">
-              <span>EXPLORE THE PAST. UNDERSTAND THE PRESENT.</span>
+              <span>{t.explore.footerTag}</span>
               <div className="flex items-center gap-1.5">
-                <span>CHAPTER </span>
+                <span>{t.collection.chapter} </span>
                 <div className="h-[12px] overflow-hidden relative w-[16px] inline-block">
                   <AnimatePresence mode="popLayout">
                     <motion.span
@@ -860,11 +874,11 @@ export default function App() {
 
             {/* Chapter List */}
             <div id="chapter-list-container" className="flex flex-col w-full">
-              {chaptersData.map((chap, idx) => {
+              {t.collection.chapters.map((chapName, idx) => {
                 const isActive = idx === activeChapter;
                 return (
                   <div
-                    key={chap.name}
+                    key={chapName}
                     id={`chapter-item-${idx}`}
                     onClick={() => setActiveChapter(idx)}
                     className={`border-b border-gray-800/80 py-8 px-8 flex justify-between items-center cursor-pointer transition-colors duration-300 select-none ${
@@ -873,8 +887,8 @@ export default function App() {
                   >
                     <div className="flex items-center gap-6">
                       <span className="text-xs font-mono text-gray-600 sm:block">0{idx + 1}</span>
-                      <span className="text-2xl md:text-[2rem] font-medium tracking-tight">
-                        {chap.name}
+                      <span className="text-xl md:text-[2rem] font-medium tracking-tight">
+                        {chapName}
                       </span>
                     </div>
 
@@ -902,10 +916,13 @@ export default function App() {
         {/* BOTTOM FOOTER */}
         <div id="collection-footer" className="border-t border-gray-800">
           <div className="px-8 py-8 text-[10px] font-mono tracking-widest text-gray-500 uppercase bg-[#0a0a0a] select-none">
-            DIGGING INTO OUR PLANET'S PAST
+            {t.collection.digging}
           </div>
         </div>
       </section>
+
+      {/* VIRTUAL LAB BENCH */}
+      <DiscoveryLab t={t.lab} lang={lang} />
 
       {/* PREMIUM INTERACTIVE OVERLAY MODALS */}
       <AnimatePresence>
